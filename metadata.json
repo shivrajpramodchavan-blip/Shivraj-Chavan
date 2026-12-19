@@ -1,0 +1,6 @@
+{
+  "name": "Fraud Scanner",
+  "description": "Aesthetic multi-language Fraud Scanner protecting users from scam messages, screenshots, phishing links, fake calls, live screen scams, and live camera threats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
