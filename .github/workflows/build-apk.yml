@@ -23,11 +23,13 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Accept SDK licenses & install required platform
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-36.1" || sdkmanager "platforms;android-36" || true
+          sdkmanager "platform-tools" "platforms;android-36.1" || sdkmanager "platform-tools" "platforms;android-36"
 
       - name: Prepare debug keystore
         run: |
@@ -52,17 +54,14 @@ jobs:
           retention-days: 30
 
       - name: Publish Latest APK Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest-apk
-          target_commitish: ${{ github.sha }}
-          name: Fraud Scanner APK (Latest)
-          body: |
-            Automatic debug APK build for **Fraud Scanner (फ्रॉड स्कॅनर)**.
-
-            - Download **`Fraud-Scanner.apk`** below and install on your Android phone (Android 7.0+).
-            - Demo Login OTP: **`1234`** (Full Name + 10-digit Mobile Number).
-          files: Fraud-Scanner.apk
-          fail_on_unmatched_files: true
-          make_latest: true
-          overwrite_files: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest-apk >/dev/null 2>&1; then
+            gh release upload latest-apk Fraud-Scanner.apk --clobber
+          else
+            gh release create latest-apk Fraud-Scanner.apk \
+              --title "Fraud Scanner APK (Latest)" \
+              --notes "Automatic debug APK build for Fraud Scanner. Demo Login OTP: 1234 (Full Name + 10-digit Mobile Number)." \
+              --latest
+          fi
